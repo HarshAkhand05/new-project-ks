@@ -716,7 +716,7 @@ const CONFIG = {
   lockUntilBirthday: false,
 
   bgSong: "song/theme.mp3",       // plays through the whole film
-  finaleSong: "song/song-1.mp3",  // the birthday song: starts the moment the last candle is blown out (set null to skip)
+  finaleSong: "song/Bsong.mp3",  // the birthday song: starts when the big 23 / "Welcome to 23" appears (set null to skip)
 
   // OPENING SCREEN: a golden scratch card. She scratches it off to reveal "Happy Birthday".
   // {nick} is replaced with her nickname.
@@ -1228,12 +1228,19 @@ function fadeTo(audio, vol, ms = 900, done) {
     if (k < 1) requestAnimationFrame(step); else done && done();
   })(t0);
 }
+const audioPool = {};
+const getAudio = src => audioPool[src] || (audioPool[src] = new Audio(src));
 function playTrack(src) {
   if (!src || !started || src === currentSrc) return;
   const old = current;
-  if (old) fadeTo(old, 0, 700, () => old.pause());
-  const a = new Audio(src); a.loop = true; a.volume = 0; a.muted = !soundOn;
-  a.play().then(() => fadeTo(a, .85, 1200)).catch(() => {});
+  if (old) fadeTo(old, 0, 700, () => { if (current !== old) old.pause(); });
+  // the birthday song reuses one audio element that was unlocked by her first tap, so phones always let it play
+  const pooled = src === CONFIG.finaleSong;
+  const a = pooled ? getAudio(src) : new Audio(src);
+  if (pooled) a.currentTime = 0;
+  a.loop = !pooled; a.volume = 0; a.muted = !soundOn;   // the birthday song plays once; the other tracks loop
+  const go = () => a.play().then(() => fadeTo(a, .85, 1200));
+  go().catch(() => addEventListener("pointerdown", () => { if (current === a) go().catch(() => {}); }, { once: true }));
   current = a; currentSrc = src;
 }
 $("#sound").addEventListener("click", e => {
@@ -1301,7 +1308,7 @@ function balloons(n = 14) {
   }
 }
 
-let wished = false;
+let wished = false, finaleOn = false;
 
 /* ---- little synthesized sounds (drum hits, boom, clapperboard) ---- */
 let actx = null, lastClap = 0;
@@ -1482,6 +1489,10 @@ addEventListener("resize", () => { if (!held && !opened) paintFoil(); });
 function startOnce() {
   if (held) return;
   held = true; started = true; initAudio(); playTrack(CONFIG.bgSong);   // music begins as she starts
+  if (CONFIG.finaleSong) {                                              // unlock the birthday song now, so it can start later on its own
+    const f = getAudio(CONFIG.finaleSong); f.preload = "auto"; f.muted = true;
+    f.play().then(() => { f.pause(); f.currentTime = 0; }).catch(() => {});
+  }
   scratchBox.classList.add("touched");
   if (!lineEl.textContent) lineEl.textContent = introLines[1] || introLines[0];
 }
@@ -1666,8 +1677,8 @@ ScrollTrigger.create({
 // finale song: only after the candles are blown out
 ScrollTrigger.create({
   trigger: "#wish", start: "top 60%",
-  onEnter: () => playTrack(wished ? CONFIG.finaleSong : CONFIG.bgSong),
-  onEnterBack: () => playTrack(wished && CONFIG.finaleSong ? CONFIG.finaleSong : CONFIG.bgSong),
+  onEnter: () => playTrack(finaleOn && CONFIG.finaleSong ? CONFIG.finaleSong : CONFIG.bgSong),
+  onEnterBack: () => playTrack(finaleOn && CONFIG.finaleSong ? CONFIG.finaleSong : CONFIG.bgSong),
   onLeaveBack: () => playTrack(CONFIG.bgSong)
 });
 
@@ -1899,6 +1910,7 @@ function ageReveal() {
 
     if (reduceMotion) {
       gsap.set([n23, sub, tap], { opacity: 1 });
+      finaleOn = true; playTrack(CONFIG.finaleSong);
       canClose = true; setTimeout(close, 3500); return;
     }
 
@@ -1955,6 +1967,7 @@ function ageReveal() {
     // 3) the 23 drops in from above the page
     tl.fromTo(n23, { opacity: 1, y: -innerHeight, scale: .6, rotate: -10 }, { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 1.3, ease: "bounce.out", immediateRender: false }, T1);
     tl.call(() => {
+      finaleOn = true; playTrack(CONFIG.finaleSong);     // the birthday song starts as the 23 lands
       sfx("boom"); confetti(130); if (navigator.vibrate) navigator.vibrate([50, 40, 120]);
       burst(innerWidth * .5, innerHeight * .45, 110);
       setTimeout(() => burst(innerWidth * .25, innerHeight * .3, 70), 350);
@@ -1977,7 +1990,6 @@ function ageReveal() {
 async function celebrate() {
   if (wished) return; wished = true;
   stopMic();
-   playTrack(CONFIG.finaleSong);
   $("#blowBtn").style.display = "none";
   $("#blowNote").textContent = "Wish made. 💫";
   await new Promise(r => setTimeout(r, reduceMotion ? 0 : 700));   // let the last flame go out
