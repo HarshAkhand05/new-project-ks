@@ -395,30 +395,26 @@
   .wish > *:not(.tw) { position: relative; z-index: 1; }
   .wish h2 { font-family: "Fraunces", serif; font-weight: 300; font-style: italic; font-size: clamp(34px, 7vw, 80px); margin-bottom: 10px; }
   .wish .lead { color: var(--muted); max-width: 40ch; margin: 0 auto 6vh; line-height: 1.7; }
-  .cake { position: relative; width: 240px; margin: 0 auto; }
-  .candles { display: flex; justify-content: center; gap: 22px; height: 70px; align-items: flex-end; position: relative; z-index: 2; }
-  .candle { position: relative; width: 10px; height: 44px; background: linear-gradient(#ffe9b8, #f1c46d); border-radius: 3px; cursor: pointer; }
-  .candle:nth-child(2) { height: 52px; } .candle:nth-child(4) { height: 48px; }
-  .candle:focus-visible { outline: 2px solid var(--marigold); outline-offset: 6px; }
-  .flame {
-    position: absolute; left: 50%; bottom: 100%; width: 14px; height: 24px; translate: -50% -2px;
-    background: radial-gradient(ellipse at 50% 80%, #fff6d2 0%, var(--marigold) 45%, rgba(238,117,150,.9) 100%);
-    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-    box-shadow: 0 0 24px 8px rgba(246,182,74,.55); animation: dance .35s ease-in-out infinite alternate; transform-origin: 50% 100%;
-    transition: opacity .5s, transform .5s;
+  .cake { position: relative; --lit: 1; width: min(94vw, 460px); aspect-ratio: 1 / 1.02; margin: 0 auto; }
+  .cake::before {
+    content: ""; position: absolute; left: -35%; right: -35%; top: -12%; height: 70%; pointer-events: none; opacity: var(--lit); transition: opacity 1s;
+    background: radial-gradient(ellipse at 50% 55%, rgba(255,170,80,.30), rgba(255,140,60,.10) 45%, transparent 70%);
+    animation: ambient 2.4s ease-in-out infinite alternate;
   }
-  @keyframes dance { from { transform: rotate(-4deg) scaleY(1); } to { transform: rotate(4deg) scaleY(1.08); } }
-  .candle.out .flame { opacity: 0; transform: scale(.2) translateY(-18px); animation: none; }
-  .candle::after { content: ""; position: absolute; left: 50%; bottom: 100%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(230,225,240,.7); filter: blur(3px); opacity: 0; pointer-events: none; }
-  .candle.out::after { animation: smoke 1.6s ease-out forwards; }
-  @keyframes smoke { 0% { opacity: .9; transform: translate(0,0) scale(.6); } 100% { opacity: 0; transform: translate(16px,-60px) scale(3); } }
+  @keyframes ambient { from { scale: 1; } to { scale: 1.05; } }
+  .cake canvas.c3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; }
+  .cake canvas.c3d:active { cursor: grabbing; }
+  .candles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  /* candles are drawn in 3D; these elements only track each flame for keyboard focus and the puff effect */
+  .candle { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .candle:focus-visible { opacity: 1; outline: 2px solid var(--marigold); outline-offset: 14px; border-radius: 4px; }
+  .cake-hint { position: absolute; left: 0; right: 0; bottom: -2px; font-size: 11px; letter-spacing: .12em; color: var(--muted); opacity: .7; pointer-events: none; }
+  .cake.nogl { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 90px; aspect-ratio: auto; height: 220px; }
+  .cake.nogl .candle { position: static; width: auto; height: auto; opacity: 1; pointer-events: auto; font-size: 30px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .cake::before { animation: none !important; } }
   .breath { width: 180px; height: 8px; margin: 14px auto 0; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; visibility: hidden; }
   .breath.on { visibility: visible; }
   .breath i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--marigold), var(--rose)); transform: scaleX(0); transform-origin: 0 50%; }
-  .tier { height: 62px; border-radius: 10px 10px 4px 4px; background: linear-gradient(#ff9fb9, var(--rose)); position: relative; margin-top: -2px; }
-  .tier::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 16px; background: #fff0f4; border-radius: 10px 10px 40% 40% / 10px 10px 100% 100%; opacity: .95; }
-  .tier.b { width: 130%; margin-left: -15%; height: 78px; background: linear-gradient(#ffc27a, var(--marigold)); }
-  .plate { width: 150%; margin-left: -25%; height: 10px; border-radius: 999px; background: #d8cdf0; opacity: .8; }
   .blow-btn { margin-top: 6vh; background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 12px 26px; font: 400 14px "Manrope", sans-serif; cursor: pointer; }
   .blow-note { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
   #letter {
@@ -649,9 +645,6 @@
     <p class="lead" id="wishLead"></p>
     <div class="cake" aria-label="Birthday cake with five candles">
       <div class="candles" id="candles"></div>
-      <div class="tier"></div>
-      <div class="tier b"></div>
-      <div class="plate"></div>
     </div>
     <button class="blow-btn" id="blowBtn" type="button">🎤 Blow into your mic</button>
     <div class="breath" id="breath" aria-hidden="true"><i></i></div>
@@ -698,6 +691,7 @@
 <div id="lightbox" role="dialog" aria-label="Photo viewer"><img id="lightboxImg" alt=""></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 /* =====================================================================
@@ -742,14 +736,14 @@ const CONFIG = {
   // Chapters about HER. Each photo is shown whole, never cropped.
   //  layout: "left" | "right" | "center"     song: optional track for this scene
   chapters: [
-    { when: "Chapter 1", chip: "THE BEGINNING", title: "Where it started",
-      text: "Write the story of how you two first met here: the place, the day, what you thought of each other.",
+    { when: "Chapter 1", chip: "Actor", title: "The Actor Within",
+      text: "Looks like acting is another talent you've been hiding in plain sight.",
       photo: "img/ks1img.jpeg", layout: "left", song: "song/img-song1.mp3" },
-    { when: "Chapter 2", chip: "THE ARTIST", title: "Her colours",
-      text: " Teri drawings ke baare mein kya hi bolu! Main tera art school ke time se dekhta aa raha hoon, and honestly, it never fails to surprise me.",
+    { when: "Chapter 2", chip: "THE ARTIST", title: "Her colours,her strokes,her imagination",
+      text: " Every drawing has something different about it. Keep creating, artist!",
       photo: "img/ks2img.jpeg", layout: "right", song: "song/img-song2.mp3" },
     { when: "Chapter 3", chip: "THE DANCER", title: "When the music starts",
-      text: "Last year tune dance mein participate kiya tha college k event m  aur metro mein uska video dikhaya tha. Tab mujhe pata chala ki dance bhi tere collection of talents mein se ek hai! .",
+      text: "Apparently, drawing wasn't enough. Dance bhi aata hai madam ko! 😂",
       photo: "img/ks3img.jpeg", layout: "left", song: "song/img-song3.mp3" },
     { when: "Chapter 4", chip: "THE PHOTOGRAPHER", title: "Through her lens",
       text: "Teri photography ki jitni taarif karu, utni kam hai boss!.😉",
@@ -782,10 +776,10 @@ const CONFIG = {
         caption: "Second year of Ganpati darshan together, with lots of masti and enjoyment! Kya pata, agle saal bhi issi tarah saath mein darshan karne ka mauka mile.❤️",
         photos: ["img/ganpati1.jpeg","img/ganpati2.jpeg"], song: null },
          { icon: "🌸", place: "Place six:Devi darshan", when: "Oct 2026",
-        caption: "the Devi Darshan! with mahaprasad enjoymentzt the end  Another beautiful memory added to our little collection  . ❤️",
+        caption: "the Devi Darshan! with mahaprasad enjoymentzt the end  Another beautiful memory added to  little collection  . ❤️",
         photos: ["img/devi1.jpeg","img/devi2.jpeg"], song: null }
     ],
-    endLine: "This was the best year ever, travelling to different places with you! ✨❤️",
+    endLine: "This was the best year ever, travelling to different! ✨",
     extraStats: [ { value: "∞", label: "more to go" } ]
   },
 
@@ -848,9 +842,9 @@ const CONFIG = {
   letter: {
     title: "Happy Birthday,Pintya 🎂",
     paragraphs: [
-      "Happy Birthday, kashish(Pintya) once again!!🥳 Tu life mein aise hi grow karta rahe. Hamesha khush rahe aur aisi hi smile karta rahe. You're honestly one of the best co-passengers I've ever had! ❤️ And I'll always remember those endless talks on Chetak, and those countless memories .Wishing you an amazing year ahead, filled with more adventures and lots of laughter! ✨",
+      "Happy Birthday, kashish(Pintya) once again!!🥳 Tu life mein aise hi grow karta rahe and healthy rahe . Hamesha khush rahe aur aisi hi smile karta rahe. You're honestly one of the best co-passengers I've ever had! ❤️ And I'll always remember those endless talks on Chetak, and those countless memories .Wishing you an amazing year ahead, filled with more adventures and lots of laughter! ✨",
     ],
-    sign: "— Bantya Engineer"
+    sign: "— Bantya"
   },
 
   credits: [
@@ -1193,15 +1187,233 @@ const stats = [
 ];
 $("#jStats").innerHTML = stats.map(s => `<div class="jstat"><b data-v="${s.value}">${typeof s.value === "number" ? 0 : s.value}</b><span>${s.label}</span></div>`).join("");
 
-/* ---- candles ---- */
-for (let i = 0; i < 5; i++) {
+/* ---- candles + the 3D cake (three.js): two sponge tiers, icing drips, piped rosettes, cherries, sprinkles, wax candles with real flames ---- */
+const CANDLES = [
+  { c: "#ee7596", h: .62 }, { c: "#f6b64a", h: .74 }, { c: "#6ea8ff", h: .68 }, { c: "#4fd1c5", h: .78 }, { c: "#9b7bff", h: .6 }
+];
+const cakeFx = { wind: 0 };
+CANDLES.forEach((d, i) => {
   const c = document.createElement("div");
   c.className = "candle";
   c.setAttribute("role", "button"); c.tabIndex = 0;
   c.setAttribute("aria-label", "Blow out candle " + (i + 1));
-  c.innerHTML = '<div class="flame"></div>';
   $("#candles").appendChild(c);
-}
+});
+(function cake3d() {
+  const cakeEl = $(".cake"), T = window.THREE;
+  const fallback = () => { cakeEl.classList.add("nogl"); cakeEl.insertAdjacentHTML("afterbegin", "🎂"); $$(".candle").forEach(c => { c.textContent = "🕯️"; }); };
+  if (!T) return fallback();
+  const cv = document.createElement("canvas"); cv.className = "c3d"; cv.setAttribute("aria-hidden", "true");
+  cakeEl.insertAdjacentElement("afterbegin", cv);
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { cv.remove(); return fallback(); }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const R = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(32, 1, .1, 60);
+  camera.position.set(0, 3.6, 8.9); camera.lookAt(0, 1.1, 0);
+  const cakeG = new T.Group(); scene.add(cakeG);
+
+  /* lights: soft key from above-left, cool rim from behind, a little fill */
+  scene.add(new T.HemisphereLight(0xcdbdff, 0x3a2147, .75));
+  const key = new T.DirectionalLight(0xfff0dd, .95); key.position.set(-3.5, 6.5, 4.5); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = key.shadow.camera.bottom = -2.6; key.shadow.camera.right = key.shadow.camera.top = 2.6;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 16; key.shadow.bias = -.0004; key.shadow.radius = 4; scene.add(key);
+  const rim = new T.DirectionalLight(0xb99bff, .7); rim.position.set(4, 3, -5); scene.add(rim);
+  const floor = new T.Mesh(new T.CircleGeometry(2.6, 48), new T.ShadowMaterial({ opacity: .3 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -.66; floor.receiveShadow = true; scene.add(floor);
+
+  /* textures drawn on a canvas */
+  const tex = (w, h, draw, srgb = true) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+    const t = new T.CanvasTexture(c); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+  };
+  const sponge = tex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#f2c87f"); gr.addColorStop(1, "#d9a357");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${130 + R(0, 50) | 0},${80 + R(0, 40) | 0},40,${R(.06, .2)})`; g.beginPath(); g.arc(R(0, w), R(0, h), R(.6, 2.2), 0, TAU); g.fill(); }
+    for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(255,236,190,${R(.08, .25)})`; g.beginPath(); g.arc(R(0, w), R(0, h), R(.6, 1.8), 0, TAU); g.fill(); }
+    [.33, .67].forEach(v => {
+      const y = h * v, b = g.createLinearGradient(0, y - 16, 0, y + 16);
+      b.addColorStop(0, "rgba(120,70,30,.35)"); b.addColorStop(.18, "#fff6e2"); b.addColorStop(.82, "#fff1d6"); b.addColorStop(1, "rgba(120,70,30,.3)");
+      g.fillStyle = b; g.fillRect(0, y - 16, w, 32);
+    });
+  });
+  sponge.wrapS = T.RepeatWrapping;
+  const std = o => new T.MeshStandardMaterial(o);
+  const sh = m => { m.castShadow = m.receiveShadow = true; return m; };
+
+  /* plate and stand */
+  const metal = std({ color: 0xe6e0f2, metalness: .35, roughness: .3 });
+  const plate = sh(new T.Mesh(new T.CylinderGeometry(2.1, 2.05, .09, 96), metal)); plate.position.y = .045; cakeG.add(plate);
+  const plateRim = sh(new T.Mesh(new T.TorusGeometry(2.1, .045, 12, 96), metal)); plateRim.rotation.x = Math.PI / 2; plateRim.position.y = .09; cakeG.add(plateRim);
+  const stem = sh(new T.Mesh(new T.CylinderGeometry(.3, .45, .5, 48), metal)); stem.position.y = -.25; cakeG.add(stem);
+  const foot = sh(new T.Mesh(new T.CylinderGeometry(1.2, 1.25, .08, 64), metal)); foot.position.y = -.6; cakeG.add(foot);
+
+  /* piped rosette (lathe profile) */
+  const rosetteGeo = size => {
+    const p = [[0, 0], [.9, 0], [1, .18], [.78, .38], [.86, .52], [.56, .72], [.52, .88], [.26, 1], [0, 1.12]].map(a => new T.Vector2(a[0] * size, a[1] * size));
+    return new T.LatheGeometry(p, 18);
+  };
+  const ring = (n, rad, y, size, colors, jitter = 0) => {
+    const geo = rosetteGeo(size);
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, m = sh(new T.Mesh(geo, std({ color: colors[k % colors.length], roughness: .45 })));
+      m.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad); m.rotation.y = R(0, TAU); cakeG.add(m);
+    }
+  };
+  const pearls = (n, rad, y, r, color) => {
+    const geo = new T.SphereGeometry(r, 16, 12), mat = std({ color, roughness: .18, metalness: .1 });
+    for (let k = 0; k < n; k++) { const a = k / n * TAU, m = sh(new T.Mesh(geo, mat)); m.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad); cakeG.add(m); }
+  };
+
+  /* a sponge tier with an icing cap and drips */
+  const tier = (Rd, H, y0, icing) => {
+    const body = sh(new T.Mesh(new T.CylinderGeometry(Rd, Rd, H, 96), [std({ map: sponge, roughness: .9 }), std({ color: icing, roughness: .4 }), std({ color: 0xc89a5e })]));
+    body.position.y = y0 + H / 2; cakeG.add(body);
+    const im = std({ color: icing, roughness: .3 }), top = y0 + H;
+    const cap = sh(new T.Mesh(new T.CylinderGeometry(Rd + .035, Rd + .035, .13, 96), im)); cap.position.y = top - .035; cakeG.add(cap);
+    const lip = sh(new T.Mesh(new T.TorusGeometry(Rd + .035, .065, 16, 96), im)); lip.rotation.x = Math.PI / 2; lip.position.y = top + .03; cakeG.add(lip);
+    const N = Math.round(Rd * 30);
+    for (let k = 0; k < N; k++) {
+      if (Math.random() < .22) continue;
+      const a = (k + R(-.3, .3)) / N * TAU, len = .1 + Math.pow(Math.random(), 1.6) * .42, r = R(.045, .075), rr = Rd + .045;
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      const col = sh(new T.Mesh(new T.CylinderGeometry(r, r * .9, len, 12), im)); col.position.set(x, top - .01 - len / 2, z); cakeG.add(col);
+      const bead = sh(new T.Mesh(new T.SphereGeometry(r * 1.02, 14, 10), im)); bead.position.set(x, top - .01 - len, z); cakeG.add(bead);
+    }
+  };
+  const Y0 = .09, H1 = .92, H2 = .8, R1 = 1.55, R2 = 1.08;
+  tier(R1, H1, Y0, 0xfff3e4);
+  tier(R2, H2, Y0 + H1, 0xee7fa8);
+  const T1 = Y0 + H1, T2 = T1 + H2;
+  ring(30, R1 + .02, Y0, .115, [0xffffff, 0xffe3ee]);
+  pearls(40, R1 - .16, T1 + .07, .055, 0xe2789f);
+  ring(26, R2 + .02, T1 + .06, .085, [0xffd6e6, 0xffffff]);
+  ring(22, R2 - .09, T2 + .06, .07, [0xffffff, 0xffd0e2]);
+
+  /* sprinkles on both icing tops */
+  const spr = new T.InstancedMesh(new T.CylinderGeometry(.012, .012, .075, 6), std({ roughness: .4 }), 150), d = new T.Object3D(), pal = ["#ff6b9a", "#ffd24a", "#5fb8ff", "#6ee0b0", "#b18cff", "#ffffff"];
+  for (let k = 0; k < 150; k++) {
+    const top2 = k < 70, rad = top2 ? Math.sqrt(R(.1, .8)) * (R2 - .2) : R(R2 + .3, R1 - .3), a = R(0, TAU);
+    d.position.set(Math.cos(a) * rad, (top2 ? T2 : T1) + .1, Math.sin(a) * rad);
+    d.rotation.set(0, R(0, TAU), Math.PI / 2); d.updateMatrix(); spr.setMatrixAt(k, d.matrix); spr.setColorAt(k, new T.Color(pal[k % pal.length]));
+  }
+  cakeG.add(spr);
+
+  /* cherries */
+  const cherry = (x, z) => {
+    const c = sh(new T.Mesh(new T.SphereGeometry(.13, 24, 18), std({ color: 0xb10f2b, roughness: .12, metalness: .15 })));
+    c.position.set(x, T2 + .22, z); cakeG.add(c);
+    const crv = new T.CatmullRomCurve3([new T.Vector3(0, .1, 0), new T.Vector3(.02, .25, .02), new T.Vector3(.1, .38, .05)]);
+    const s = sh(new T.Mesh(new T.TubeGeometry(crv, 12, .012, 6), std({ color: 0x5b6b2a, roughness: .6 }))); c.add(s);
+  };
+  [0, 1, 2].forEach(k => { const a = k / 3 * TAU + .9; cherry(Math.cos(a) * .8, Math.sin(a) * .8); });
+
+  /* candles */
+  const waxTex = col => tex(64, 256, (g, w, h) => {
+    g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.88)";
+    for (let y = -64; y < h + 64; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - w); g.lineTo(w, y - w + 20); g.lineTo(0, y + 20); g.fill(); }
+  });
+  const flameTex = tex(128, 256, (g, w, h) => {
+    const drop = (sx, sy, cy) => { g.beginPath(); g.moveTo(64, cy - sy * 120);
+      g.bezierCurveTo(64 + sx * 8, cy - sy * 70, 64 + sx * 48, cy - sy * 20, 64 + sx * 44, cy + sy * 30);
+      g.bezierCurveTo(64 + sx * 42, cy + sy * 80, 64 + sx * 24, cy + sy * 104, 64, cy + sy * 104);
+      g.bezierCurveTo(64 - sx * 24, cy + sy * 104, 64 - sx * 42, cy + sy * 80, 64 - sx * 44, cy + sy * 30);
+      g.bezierCurveTo(64 - sx * 48, cy - sy * 20, 64 - sx * 8, cy - sy * 70, 64, cy - sy * 120); g.closePath(); };
+    let gr = g.createLinearGradient(0, 8, 0, 245); gr.addColorStop(0, "rgba(255,110,20,0)"); gr.addColorStop(.28, "rgba(255,125,30,.85)"); gr.addColorStop(.65, "rgba(255,185,70,.95)"); gr.addColorStop(1, "rgba(255,235,160,.95)");
+    g.fillStyle = gr; drop(1, 1, 132); g.fill();
+    gr = g.createLinearGradient(0, 70, 0, 240); gr.addColorStop(0, "rgba(255,230,140,0)"); gr.addColorStop(.5, "rgba(255,240,170,.9)"); gr.addColorStop(1, "rgba(255,255,235,1)");
+    g.fillStyle = gr; drop(.6, .62, 168); g.fill();
+    const b = g.createRadialGradient(64, 228, 2, 64, 228, 30); b.addColorStop(0, "rgba(110,150,255,.85)"); b.addColorStop(1, "rgba(110,150,255,0)");
+    g.fillStyle = b; g.fillRect(0, 190, w, 66);
+  }, false);
+  const glowTex = (rgb, a) => tex(128, 128, (g, w, h) => {
+    const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(.35, `rgba(${rgb},${a * .35})`); r.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = r; g.fillRect(0, 0, w, h);
+  }, false);
+  const haloTex = glowTex("255,170,70", .7), smokeTex = glowTex("215,210,225", .55), emberTex = glowTex("255,110,40", 1);
+  const spriteMat = (map, o = {}) => new T.SpriteMaterial(Object.assign({ map, transparent: true, depthWrite: false, toneMapped: false }, o));
+
+  const els = $$(".candle"), cs = [];
+  CANDLES.forEach((d, i) => {
+    const a = i / CANDLES.length * TAU + .3, g = new T.Group(); g.position.set(Math.cos(a) * .5, T2 + .08, Math.sin(a) * .5); cakeG.add(g);
+    const wt = waxTex(d.c), wax = sh(new T.Mesh(new T.CylinderGeometry(.058, .06, d.h, 24), [std({ map: wt, roughness: .45 }), std({ color: new T.Color(d.c).lerp(new T.Color("#fff"), .45), roughness: .5 }), std({ color: d.c })]));
+    wax.position.y = d.h / 2; g.add(wax);
+    const wick = new T.Mesh(new T.CylinderGeometry(.008, .008, .1, 6), std({ color: 0x1b1210, roughness: .9 })); wick.position.y = d.h + .04; g.add(wick);
+    const tip = d.h + .1;
+    const flame = new T.Sprite(spriteMat(flameTex, { blending: T.AdditiveBlending })); flame.center.set(.5, .1); flame.position.y = tip - .02; g.add(flame);
+    const halo = new T.Sprite(spriteMat(haloTex, { blending: T.AdditiveBlending })); halo.position.y = tip + .12; g.add(halo);
+    const ember = new T.Sprite(spriteMat(emberTex, { blending: T.AdditiveBlending, opacity: 0 })); ember.scale.set(.2, .2, 1); ember.position.y = tip; g.add(ember);
+    const light = new T.PointLight(0xffa247, 1, 3.4, 2); light.position.y = tip + .14; g.add(light);
+    const smoke = [0, 1, 2, 3].map(() => { const s = new T.Sprite(spriteMat(smokeTex, { opacity: 0 })); s.position.y = tip; g.add(s); return s; });
+    const hit = new T.Mesh(new T.CylinderGeometry(.2, .2, 1.25, 8), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.y = .55; hit.userData.i = i; g.add(hit);
+    cs.push({ g, flame, halo, ember, light, smoke, hit, tip, seed: R(0, 100), outAt: 0, lit: 1 });
+  });
+
+  /* interaction: drag to spin, tap a candle to blow it out */
+  let rot = .5, vel = 0, dragging = false, lastX = 0, downX = 0, downY = 0, downT = 0, idle = 0;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cv.addEventListener("pointerdown", e => { dragging = true; lastX = downX = e.clientX; downY = e.clientY; downT = performance.now(); vel = 0; idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener("pointermove", e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; rot += dx * .012; vel = dx * .012 * 60; });
+  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  const up = e => {
+    if (!dragging) return; dragging = false; idle = 0;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 9 && performance.now() - downT < 600) {
+      const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera); scene.updateMatrixWorld();
+      const hit = ray.intersectObjects(cs.map(c => c.hit), false)[0];
+      if (hit) { const c = els[hit.object.userData.i]; if (c) c.dispatchEvent(new MouseEvent("click")); }
+    }
+  };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+
+  const resize = () => {
+    const w = cakeEl.clientWidth, h = cakeEl.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(cakeEl); resize();
+
+  let visible = true, last = performance.now(); const v3 = new T.Vector3();
+  new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { rootMargin: "100px" }).observe(cakeEl);
+  (function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible) { last = now; return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000, wind = cakeFx.wind;
+    if (!dragging) { idle += dt; vel *= Math.pow(.04, dt); if (!calm && idle > 1.2) vel += (.28 - vel) * Math.min(1, dt * .8); rot += vel * dt; }
+    cakeG.rotation.y = rot;
+    cakeG.updateMatrixWorld(true);
+    const W = cakeEl.clientWidth, H = cakeEl.clientHeight;
+    cs.forEach((c, i) => {
+      const out = els[i].classList.contains("out");
+      if (out && !c.outAt) c.outAt = now;
+      if (!out) {
+        const f = 1 + .09 * Math.sin(t * 17 + c.seed) + .06 * Math.sin(t * 29 + c.seed * 2) + wind * .25 * Math.sin(t * 45 + c.seed);
+        c.flame.scale.set(.2 * f * (1 + wind * .15), .4 * (1 + .1 * Math.sin(t * 13 + c.seed * 3)) * (1 - wind * .45), 1);
+        c.flame.material.rotation = Math.sin(t * 3.1 + c.seed) * .05 + wind * .5;
+        c.halo.scale.setScalar(1.05 * f); c.halo.material.opacity = .55 * f;
+        c.light.intensity = (1.0 + .18 * Math.sin(t * 21 + c.seed)) * (1 - wind * .3);
+      } else {
+        const k = (now - c.outAt) / 1000;
+        c.flame.visible = c.halo.visible = false; c.light.intensity = Math.max(0, c.light.intensity - dt * 4);
+        c.ember.material.opacity = Math.max(0, 1 - k / 2.4) * (.7 + .3 * Math.sin(t * 30 + c.seed));
+        c.smoke.forEach((s, j) => {
+          const kk = k - j * .28; if (kk < 0 || kk > 3) { s.material.opacity = 0; return; }
+          s.position.set(Math.sin(kk * 2.2 + j + c.seed) * .05 * kk, c.tip + kk * .32, Math.cos(kk * 1.7 + j) * .04 * kk);
+          const sc = .08 + kk * .12; s.scale.set(sc, sc, 1); s.material.opacity = .42 * (1 - kk / 3) * Math.min(1, kk * 6);
+        });
+      }
+      v3.set(0, c.tip + .12, 0); c.g.localToWorld(v3); v3.project(camera);
+      els[i].style.transform = `translate(${(v3.x * .5 + .5) * W}px,${(-v3.y * .5 + .5) * H}px)`;
+    });
+    renderer.render(scene, camera);
+  })(performance.now());
+  cakeEl.insertAdjacentHTML("beforeend", '<div class="cake-hint">drag to turn · tap a candle</div>');
+})();
 
 /* ---- twinkling stars behind the title and the cake ---- */
 function twinkle(container, n) {
@@ -1698,10 +1910,10 @@ let micStream = null, micCtx = null;
 function blowOut(c) {
   if (c.classList.contains("out")) return;
   c.classList.add("out");
-  const f = c.querySelector(".flame"); f.style.rotate = f.style.scale = "";
   puffSound();
   const r = c.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top, 12);
+  $(".cake").style.setProperty("--lit", candles.filter(x => !x.classList.contains("out")).length / candles.length);
   if (candles.every(x => x.classList.contains("out"))) celebrate();
 }
 candles.forEach(c => {
@@ -2015,12 +2227,7 @@ function puffSound() {
 }
 // bend and shrink the lit flames. power: 0 (calm) to 1 (strong blow)
 function windFlames(power) {
-  candles.forEach(c => {
-    if (c.classList.contains("out")) return;
-    const f = c.querySelector(".flame");
-    f.style.rotate = power ? (power * (35 + Math.random() * 20)) + "deg" : "";
-    f.style.scale = power ? `${1 - power * .25} ${1 - power * .45}` : "";
-  });
+  cakeFx.wind = power;
   $("#breath i").style.transform = `scaleX(${power})`;
 }
 let micStarting = false;
