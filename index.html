@@ -1686,7 +1686,7 @@ const decor = (function () {
         `<path d="M-5.6 11.5C-5.9 15 -4.8 18.6 -3 20.8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>` +
         `<path d="M-3.3 7C-9 11 -8.5 22 0 26C8.5 22 9 11 3.3 7Z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/></g></g>`;
     }
-    svg += `<defs>${defs}</defs>` + wire(8, 22) + `<g class="glows">${glows}</g><g class="lights">${lights}</g>`;
+    // (the fairy-light string was removed)
     // 2) hanging stars, hearts and pearls on threads of different lengths
     const star = (r, col) => { let d = ""; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (Math.cos(a) * rr).toFixed(1) + " " + (Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="${col}"/><path d="${d}Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`; };
     const heart = (r, col) => `<path d="M0 ${r * .9}C${-r * 1.5} ${-r * .1} ${-r * .6} ${-r * 1.1} 0 ${-r * .35}C${r * .6} ${-r * 1.1} ${r * 1.5} ${-r * .1} 0 ${r * .9}Z" fill="${col}"/><ellipse cx="${-r * .38}" cy="${-r * .35}" rx="${r * .2}" ry="${r * .12}" fill="#fff" opacity=".55"/>`;
@@ -1706,15 +1706,14 @@ const decor = (function () {
       }
       return o;
     };
-    svg += hang(36, 24, Math.max(6, Math.round(w / 52)), 0);
+    // (the hanging toran ornaments were removed; only the fairy lights stay)
     let h = 190;
     // 3) balloon clusters on both sides, with floating confetti
     const cluster = (side, list) => `<div class="bcl ${side}">` + list.map((b, i) => `<div class="bal" style="--x:${b[0]}px;--y:${b[1]}px;--bs:${b[2]}px;--k:${k++ % 6};--sd:${rnd(2.6, 4.2).toFixed(2)}s;--dl:${(-rnd(0, 3)).toFixed(2)}s"><div class="bi">${balloonSVG(C2[(i + (side === "l" ? 0 : 3)) % C2.length])}</div></div>`).join("") + "</div>";
     const C2 = BAL;
     let conf = "";
     for (let i = 0; i < 16; i++) conf += `<i class="dc" style="left:${rnd(0, 100).toFixed(1)}%;--w:${rnd(6, 11).toFixed(0)}px;--c:${C[i % C.length]};--d:${rnd(14, 26).toFixed(1)}s;--dl:${(-rnd(0, 20)).toFixed(1)}s;--dx:${rnd(-60, 60).toFixed(0)}px;--r:${rnd(240, 720).toFixed(0)}deg"></i>`;
-    root.innerHTML = `<svg class="dstr" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${svg}</svg>` + conf +
-      cluster("l", [[6, 40, 86], [70, 8, 72], [18, 140, 64]]) + cluster("r", [[84, 50, 80], [26, 14, 74], [74, 150, 62]]);
+    root.innerHTML = `<svg class="dstr" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${svg}</svg>` + conf;
   }
   let gone = false, rt;
   build();
