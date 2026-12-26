@@ -33,16 +33,27 @@
   img { display: block; max-width: 100%; }
   button { font-family: inherit; }
 
+  /* ---------- Lighter mode (weak phones only) ---------- */
+  .lite .grain, .lite .beam { display: none; }
+  .lite .tw { animation: none; opacity: .5; }
+  .lite .fl .view::before, .lite .pol .view::before, .lite .cl-card .view::before { display: none; }
+  .lite .bgblur i { filter: blur(18px) brightness(.5); }
+  .lite .tr-bg { filter: brightness(.4); }
+  .lite .scroll-more { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(18,15,38,.85); }
+  .lite #ageOv { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10,7,22,.97); }
+  .lite .cake::before { animation: none; }
+  .lite .fl-in, .lite .polaroid, .lite .pol, .lite .cl-card { box-shadow: 0 8px 18px rgba(0,0,0,.45); }
+
   /* ---------- Film grain, letterbox bars, HUD ---------- */
   .grain {
-    position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: .09;
+    position: fixed; inset: -80px; z-index: 90; pointer-events: none; opacity: .09;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     animation: grain .9s steps(6) infinite;
   }
   @keyframes grain {
-    0% { transform: translate(0,0); } 20% { transform: translate(-4%,3%); }
-    40% { transform: translate(3%,-5%); } 60% { transform: translate(-6%,-2%); }
-    80% { transform: translate(5%,4%); } 100% { transform: translate(0,0); }
+    0% { transform: translate(0,0); } 20% { transform: translate(-24px,18px); }
+    40% { transform: translate(18px,-30px); } 60% { transform: translate(-36px,-12px); }
+    80% { transform: translate(30px,24px); } 100% { transform: translate(0,0); }
   }
   .bar { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 80; transition: height 1.4s cubic-bezier(.2,.8,.2,1); }
   .bar.top { top: 0; } .bar.bottom { bottom: 0; }
@@ -126,6 +137,7 @@
 
   /* ---------- Twinkling stars ---------- */
   .tw { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .2; animation: tw 3s ease-in-out infinite; pointer-events: none; }
+  .pz .tw { animation-play-state: paused; }
   @keyframes tw { 50% { opacity: .9; transform: scale(1.6); } }
 
   /* ---------- Title card ---------- */
@@ -187,10 +199,8 @@
     display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 5vw; align-items: center;
     padding: calc(var(--bar) + 3vh) 7vw;
   }
-  .bgblur {
-    position: absolute; inset: -10%; background-size: cover; background-position: center;
-    filter: blur(36px) saturate(1.25) brightness(.5); will-change: transform;
-  }
+  .bgblur { position: absolute; inset: -10%; will-change: transform; }
+  .bgblur i { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(36px) saturate(1.25) brightness(.5); }
   .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(18,15,38,.15), rgba(18,15,38,.65)); }
   .photo-wrap { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; min-width: 0; }
   .polaroid {
@@ -896,6 +906,35 @@ const CONFIG = {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- lighter mode: switches on by itself only on a phone that is struggling. Strong phones never see it.
+   Test it by hand with  ?lite=1  at the end of the link (force on) or  ?lite=0  (force off). ---- */
+const liteHooks = [];
+let LITE = false;
+try {
+  const qv = new URLSearchParams(location.search).get("lite");
+  LITE = qv === "1" || (qv !== "0" && (localStorage.getItem("lite") === "1" || (navigator.deviceMemory || 8) <= 2));
+  if (qv === "0") localStorage.removeItem("lite");
+} catch (e) {}
+if (LITE) document.documentElement.classList.add("lite");
+function goLite() {
+  if (LITE) return;
+  LITE = true; document.documentElement.classList.add("lite");
+  try { localStorage.setItem("lite", "1"); } catch (e) {}
+  liteHooks.forEach(f => { try { f(); } catch (e) {} });
+}
+// average milliseconds per frame over the next few dozen frames
+function probeFps(frames) {
+  return new Promise(res => {
+    let last = 0, n = 0, skip = 8, sum = 0;
+    (function f(t) {
+      if (last && t - last < 400) { if (skip > 0) skip--; else { n++; sum += t - last; } }
+      last = t;
+      if (n >= frames) res(sum / n); else requestAnimationFrame(f);
+    })(performance.now());
+  });
+}
+function watchFps(delay, frames, limit) { if (!LITE) setTimeout(() => probeFps(frames).then(ms => { if (ms > limit) goLite(); }), delay); }
 const pad = n => String(n).padStart(2, "0");
 gsap.registerPlugin(ScrollTrigger);
 
@@ -943,7 +982,7 @@ CONFIG.chapters.forEach(c => {
   sec.className = `chapter layout-${c.layout}`;
   sec.innerHTML = `
     <div class="stage">
-      <div class="bgblur"></div>
+      <div class="bgblur"><i></i></div>
       <div class="shade"></div>
       <div class="photo-wrap">
         <figure class="polaroid"><figcaption class="pcap">${c.chip.toLowerCase()}</figcaption></figure>
@@ -955,7 +994,7 @@ CONFIG.chapters.forEach(c => {
         <p class="ch-text">${c.text}</p>
       </div>
     </div>`;
-  $(".bgblur", sec).style.backgroundImage = `url("${c.photo}")`;
+  $(".bgblur i", sec).style.backgroundImage = `url("${c.photo}")`;
   $(".polaroid", sec).prepend(makePhoto(c.photo, c.title, "pimg"));
   $("#chapters").appendChild(sec);
 });
@@ -1240,7 +1279,7 @@ CANDLES.forEach((d, i) => {
   cakeEl.insertAdjacentElement("afterbegin", cv);
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { cv.remove(); return fallback(); }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LITE ? 1.25 : 1.75));
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -1486,6 +1525,14 @@ CANDLES.forEach((d, i) => {
   };
   new ResizeObserver(resize).observe(cakeEl); resize();
 
+  const lowFx = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+    renderer.shadowMap.enabled = false; key.castShadow = false; floor.visible = false;
+    cs.forEach((c, i) => { if (i % 2) c.g.remove(c.light); });          // two candle lights are plenty
+    scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+    resize();
+  };
+  if (LITE) lowFx(); else liteHooks.push(lowFx);
   let visible = true, last = performance.now(); const v3 = new T.Vector3();
   new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { rootMargin: "100px" }).observe(cakeEl);
   (function frame(now) {
@@ -1532,9 +1579,11 @@ function twinkle(container, n) {
     s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--s:${1 + Math.random() * 2.5}px;animation-delay:${Math.random() * 4}s;animation-duration:${2 + Math.random() * 3}s`;
     container.prepend(s);
   }
+  if (window.IntersectionObserver) new IntersectionObserver(en => container.classList.toggle("pz", !en[0].isIntersecting)).observe(container);
 }
 twinkle($("#top"), 70);
 twinkle($("#wish"), 60);
+if (window.IntersectionObserver) { const wio = new IntersectionObserver(en => { if (en[0].isIntersecting) { wio.disconnect(); watchFps(900, 100, 32); } }, { threshold: .3 }); wio.observe($("#wish")); }
 
 const target = new Date(CONFIG.birthday).getTime();
 
@@ -1591,6 +1640,7 @@ function burst(x, y, n = 70) {
   kick();
 }
 function confetti(n = 120) {
+  if (LITE) n = Math.ceil(n * .5);
   for (let i = 0; i < n; i++) {
     parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3,
       life: 1.4, g: .02, size: 4 + Math.random() * 5, c: pick(), rect: true, decay: .004 });
@@ -1645,6 +1695,7 @@ function balloonSVG(hex) {
   </svg>`;
 }
 function balloons(n = 14) {
+  if (LITE) n = Math.ceil(n * .5);
   for (let i = 0; i < n; i++) {
     const b = document.createElement("i");
     b.className = "balloon";
@@ -1901,6 +1952,7 @@ addEventListener("resize", () => { if (!held && !opened) paintFoil(); });
 
 function startOnce() {
   if (held) return;
+  watchFps(2500, 90, 30);
   held = true; started = true; initAudio(); playTrack(CONFIG.bgSong);   // music begins as she starts
   if (CONFIG.finaleSong) {                                              // unlock the birthday song now, so it can start later on its own
     const f = getAudio(CONFIG.finaleSong); f.preload = "auto"; f.muted = true;
